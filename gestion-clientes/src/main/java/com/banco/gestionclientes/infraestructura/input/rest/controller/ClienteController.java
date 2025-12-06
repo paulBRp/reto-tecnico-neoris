@@ -1,23 +1,21 @@
 package com.banco.gestionclientes.infraestructura.input.rest.controller;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import com.banco.gestionclientes.aplicacion.ports.input.*;
 import com.banco.gestionclientes.dominio.modelo.Cliente;
-import com.banco.gestionclientes.infraestructura.input.rest.dto.ClienteDTO;
+import com.banco.gestionclientes.infraestructura.input.rest.dto.request.ActualizarClienteRequest;
+import com.banco.gestionclientes.infraestructura.input.rest.dto.request.CrearClienteRequest;
+import com.banco.gestionclientes.infraestructura.input.rest.dto.response.ClienteResponse;
 import com.banco.gestionclientes.infraestructura.input.rest.mapper.ClienteRestMapper;
 import com.banco.gestionclientes.infraestructura.input.rest.response.ApiResponse;
-import com.banco.gestionclientes.infraestructura.input.rest.validation.ValidationGroups.OnCreate;
-import com.banco.gestionclientes.infraestructura.input.rest.validation.ValidationGroups.OnUpdate;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -32,86 +30,77 @@ public class ClienteController {
 	private final EliminarClienteUseCase eliminarClienteUseCase;
 
 	@PostMapping
-	public ResponseEntity<ApiResponse<ClienteDTO>> guardar(@Validated(OnCreate.class) @RequestBody ClienteDTO dto) {
+	public ResponseEntity<ApiResponse<ClienteResponse>> crear(@Valid @RequestBody CrearClienteRequest request) {
 
-		Cliente clienteDominio = ClienteRestMapper.toDomain(dto);
-		Cliente clienteGuardado = crearClienteUseCase.crear(clienteDominio);
-		ClienteDTO clienteRespuesta = ClienteRestMapper.toDTO(clienteGuardado);
+		Cliente clienteDominio = ClienteRestMapper.toDomain(request);
+		Cliente clienteCreado = crearClienteUseCase.crear(clienteDominio);
+		ClienteResponse response = ClienteRestMapper.toResponse(clienteCreado);
 
-		ApiResponse<ClienteDTO> respuesta = ApiResponse.ok(clienteRespuesta, "Cliente creado correctamente");
-
-		return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
-
+		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(response, "Cliente creado exitosamente"));
 	}
 
+	/**
+	 * PUT /clientes/{id} Actualiza un cliente existente (actualización parcial)
+	 */
 	@PutMapping("/{id}")
-	public ResponseEntity<ApiResponse<ClienteDTO>> actualizar(@PathVariable Long id,
-			@Validated(OnUpdate.class) @RequestBody ClienteDTO dto) {
+	public ResponseEntity<ApiResponse<ClienteResponse>> actualizar(@PathVariable Long id,
+			@Valid @RequestBody ActualizarClienteRequest request) {
 
-		Cliente clienteDominio = ClienteRestMapper.toDomain(dto);
-		Cliente clienteActualizado = actualizarClienteUseCase.actualizar(id, clienteDominio);
-		ClienteDTO clienteRespuesta = ClienteRestMapper.toDTO(clienteActualizado);
+		Cliente cambios = ClienteRestMapper.toDomain(request);
+		Cliente clienteActualizado = actualizarClienteUseCase.actualizar(id, cambios);
+		ClienteResponse response = ClienteRestMapper.toResponse(clienteActualizado);
 
-		ApiResponse<ClienteDTO> respuesta = ApiResponse.ok(clienteRespuesta, "Cliente actualizado correctamente");
-
-		return ResponseEntity.ok(respuesta);
+		return ResponseEntity.ok(ApiResponse.ok(response, "Cliente actualizado exitosamente"));
 	}
 
+	/**
+	 * GET /clientes Lista todos los clientes del sistema
+	 */
 	@GetMapping
-	public ResponseEntity<ApiResponse<List<ClienteDTO>>> listar() {
+	public ResponseEntity<ApiResponse<List<ClienteResponse>>> listar() {
 
-		List<Cliente> clientesDominio = listarClientesUseCase.listar();
-		List<ClienteDTO> clientesRespuesta = new ArrayList<>();
+		List<Cliente> clientes = listarClientesUseCase.listar();
 
-		for (Cliente cliente : clientesDominio) {
-			ClienteDTO dto = ClienteRestMapper.toDTO(cliente);
-			clientesRespuesta.add(dto);
-		}
-		ApiResponse<List<ClienteDTO>> respuesta = ApiResponse.ok(clientesRespuesta,
-				"Listado de clientes obtenido correctamente");
+		List<ClienteResponse> response = clientes.stream().map(ClienteRestMapper::toResponse)
+				.collect(Collectors.toList());
 
-		return ResponseEntity.ok(respuesta);
+		return ResponseEntity.ok(ApiResponse.ok(response, "Listado de clientes obtenido exitosamente"));
 	}
 
+	/**
+	 * GET /clientes/{id} Obtiene un cliente por su ID numérico
+	 */
 	@GetMapping("/{id}")
-	public ResponseEntity<ApiResponse<ClienteDTO>> obtenerPorId(@PathVariable Long id) {
-		Optional<Cliente> optionalCliente = obtenerClienteUseCase.obtenerPorId(id);
+	public ResponseEntity<ApiResponse<ClienteResponse>> obtenerPorId(@PathVariable Long id) {
 
-		if (optionalCliente.isEmpty()) {
-			ApiResponse<ClienteDTO> response = ApiResponse.ok(null, "Cliente no encontrado");
+		Cliente cliente = obtenerClienteUseCase.buscarPorId(id);
+		ClienteResponse response = ClienteRestMapper.toResponse(cliente);
 
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-		}
-
-		Cliente cliente = optionalCliente.get();
-		ClienteDTO dto = ClienteRestMapper.toDTO(cliente);
-
-		ApiResponse<ClienteDTO> response = ApiResponse.ok(dto, "Cliente obtenido correctamente");
-
-		return ResponseEntity.ok(response);
+		return ResponseEntity.ok(ApiResponse.ok(response, "Cliente obtenido exitosamente"));
 	}
 
+	/**
+	 * GET /clientes/codigo/{clienteId} Obtiene un cliente por su código único
+	 */
 	@GetMapping("/codigo/{clienteId}")
-	public ResponseEntity<ClienteDTO> obtenerPorClienteId(@PathVariable String clienteId) {
-		Optional<Cliente> optionalCliente = obtenerClienteUseCase.obtenerPorClienteId(clienteId);
+	public ResponseEntity<ApiResponse<ClienteResponse>> obtenerPorClienteId(@PathVariable String clienteId) {
 
-		if (optionalCliente.isEmpty()) {
-			return ResponseEntity.notFound().build();
-		}
+		Cliente cliente = obtenerClienteUseCase.obtenerPorClienteId(clienteId)
+				.orElseThrow(() -> new RuntimeException("Cliente no encontrado con clienteId: " + clienteId));
 
-		Cliente cliente = optionalCliente.get();
-		ClienteDTO dto = ClienteRestMapper.toDTO(cliente);
+		ClienteResponse response = ClienteRestMapper.toResponse(cliente);
 
-		return ResponseEntity.ok(dto);
+		return ResponseEntity.ok(ApiResponse.ok(response, "Cliente obtenido exitosamente"));
 	}
 
+	/**
+	 * DELETE /clientes/{id} Elimina un cliente del sistema
+	 */
 	@DeleteMapping("/{id}")
 	public ResponseEntity<ApiResponse<Void>> eliminar(@PathVariable Long id) {
 
 		eliminarClienteUseCase.eliminar(id);
 
-		ApiResponse<Void> response = ApiResponse.ok(null, "Cliente eliminado correctamente");
-
-		return ResponseEntity.ok(response);
+		return ResponseEntity.ok(ApiResponse.ok("Cliente eliminado exitosamente"));
 	}
 }

@@ -5,8 +5,8 @@ import org.springframework.stereotype.Service;
 import com.banco.gestionclientes.aplicacion.ports.input.CrearClienteUseCase;
 import com.banco.gestionclientes.aplicacion.ports.output.ClienteRepositoryPort;
 import com.banco.gestionclientes.aplicacion.ports.output.EventPublisherPort;
-import com.banco.gestionclientes.dominio.exepciones.ClienteYaExisteException;
-import com.banco.gestionclientes.dominio.exepciones.ErrorPublicacionEventoException;
+import com.banco.gestionclientes.dominio.excepciones.ClienteYaExisteException;
+import com.banco.gestionclientes.dominio.excepciones.ErrorPublicacionEventoException;
 import com.banco.gestionclientes.dominio.modelo.Cliente;
 import com.banco.gestionclientes.dominio.service.ClienteDomainService;
 

@@ -1,4 +1,4 @@
-package com.banco.gestionclientes.dominio.exepciones;
+package com.banco.gestionclientes.dominio.excepciones;
 
 public class ActualizacionInvalidaException extends RuntimeException {
 

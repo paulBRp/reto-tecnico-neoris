@@ -6,10 +6,10 @@ import org.springframework.stereotype.Service;
 import com.banco.gestionclientes.aplicacion.ports.input.ActualizarClienteUseCase;
 import com.banco.gestionclientes.aplicacion.ports.output.ClienteRepositoryPort;
 import com.banco.gestionclientes.aplicacion.ports.output.EventPublisherPort;
-import com.banco.gestionclientes.dominio.exepciones.ActualizacionInvalidaException;
-import com.banco.gestionclientes.dominio.exepciones.CambioContrasenaInvalidoException;
-import com.banco.gestionclientes.dominio.exepciones.ClienteNoEncontradoException;
-import com.banco.gestionclientes.dominio.exepciones.ErrorPublicacionEventoException;
+import com.banco.gestionclientes.dominio.excepciones.ActualizacionInvalidaException;
+import com.banco.gestionclientes.dominio.excepciones.CambioContrasenaInvalidoException;
+import com.banco.gestionclientes.dominio.excepciones.ClienteNoEncontradoException;
+import com.banco.gestionclientes.dominio.excepciones.ErrorPublicacionEventoException;
 import com.banco.gestionclientes.dominio.modelo.Cliente;
 import com.banco.gestionclientes.dominio.service.ClienteDomainService;
 

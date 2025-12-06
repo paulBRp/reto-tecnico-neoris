@@ -2,8 +2,11 @@ package com.banco.gestionclientes.dominio.service;
 
 import java.util.UUID;
 
+import org.springframework.stereotype.Service;
+
 import com.banco.gestionclientes.dominio.modelo.Cliente;
 
+@Service
 public class ClienteDomainService {
 
 	public void validarCambioContrasena(String nueva, Cliente actual, PasswordChecker checker) {

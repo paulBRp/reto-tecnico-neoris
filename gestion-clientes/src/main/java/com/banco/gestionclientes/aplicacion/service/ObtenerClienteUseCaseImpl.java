@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.banco.gestionclientes.aplicacion.ports.input.ObtenerClienteUseCase;
 import com.banco.gestionclientes.aplicacion.ports.output.ClienteRepositoryPort;
+import com.banco.gestionclientes.dominio.excepciones.ClienteNoEncontradoException;
 import com.banco.gestionclientes.dominio.modelo.Cliente;
 
 import lombok.RequiredArgsConstructor;
@@ -34,6 +35,6 @@ public class ObtenerClienteUseCaseImpl implements ObtenerClienteUseCase {
 
 	@Override
 	public Cliente buscarPorId(Long id) {
-		return repository.findById(id).orElseThrow(() -> new RuntimeException("Cliente no encontrado con id " + id));
+		return repository.findById(id).orElseThrow(() -> new ClienteNoEncontradoException(id));
 	}
 }
