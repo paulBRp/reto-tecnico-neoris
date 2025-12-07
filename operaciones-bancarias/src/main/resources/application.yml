@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: operaciones-bancarias
+  profiles:
+    active: local

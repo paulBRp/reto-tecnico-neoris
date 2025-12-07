@@ -39,9 +39,6 @@ public class ClienteController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(response, "Cliente creado exitosamente"));
 	}
 
-	/**
-	 * PUT /clientes/{id} Actualiza un cliente existente (actualización parcial)
-	 */
 	@PutMapping("/{id}")
 	public ResponseEntity<ApiResponse<ClienteResponse>> actualizar(@PathVariable Long id,
 			@Valid @RequestBody ActualizarClienteRequest request) {
@@ -53,9 +50,6 @@ public class ClienteController {
 		return ResponseEntity.ok(ApiResponse.ok(response, "Cliente actualizado exitosamente"));
 	}
 
-	/**
-	 * GET /clientes Lista todos los clientes del sistema
-	 */
 	@GetMapping
 	public ResponseEntity<ApiResponse<List<ClienteResponse>>> listar() {
 
@@ -67,9 +61,6 @@ public class ClienteController {
 		return ResponseEntity.ok(ApiResponse.ok(response, "Listado de clientes obtenido exitosamente"));
 	}
 
-	/**
-	 * GET /clientes/{id} Obtiene un cliente por su ID numérico
-	 */
 	@GetMapping("/{id}")
 	public ResponseEntity<ApiResponse<ClienteResponse>> obtenerPorId(@PathVariable Long id) {
 
@@ -79,9 +70,6 @@ public class ClienteController {
 		return ResponseEntity.ok(ApiResponse.ok(response, "Cliente obtenido exitosamente"));
 	}
 
-	/**
-	 * GET /clientes/codigo/{clienteId} Obtiene un cliente por su código único
-	 */
 	@GetMapping("/codigo/{clienteId}")
 	public ResponseEntity<ApiResponse<ClienteResponse>> obtenerPorClienteId(@PathVariable String clienteId) {
 
@@ -93,9 +81,6 @@ public class ClienteController {
 		return ResponseEntity.ok(ApiResponse.ok(response, "Cliente obtenido exitosamente"));
 	}
 
-	/**
-	 * DELETE /clientes/{id} Elimina un cliente del sistema
-	 */
 	@DeleteMapping("/{id}")
 	public ResponseEntity<ApiResponse<Void>> eliminar(@PathVariable Long id) {
 
