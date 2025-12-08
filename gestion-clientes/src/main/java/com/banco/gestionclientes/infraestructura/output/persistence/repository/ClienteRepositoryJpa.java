@@ -11,4 +11,6 @@ import com.banco.gestionclientes.infraestructura.output.persistence.entity.Clien
 public interface ClienteRepositoryJpa extends JpaRepository<ClienteEntity, Long> {
 	Optional<ClienteEntity> findByClienteId(String clienteId);
 
+	Optional<ClienteEntity> findByIdentificacion(String clienteId);
+
 }

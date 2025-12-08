@@ -3,7 +3,6 @@ package com.banco.operacionesbancarias.dominio.modelo;
 import com.banco.operacionesbancarias.dominio.enums.TipoMovimientoEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;

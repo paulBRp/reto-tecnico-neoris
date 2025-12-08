@@ -12,9 +12,9 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
 
 import java.time.Duration;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -28,46 +28,46 @@ public class ClienteServiceAdapter implements ClienteServicePort {
 	private static final Duration TIMEOUT = Duration.ofSeconds(5);
 
 	@Override
-	public Cliente obtenerClientePorClienteId(String clienteId) {
-		Mono<ApiResponse<ClienteResponse>> responseMono = webClient.get().uri("/codigo/{clienteId}", clienteId)
-				.retrieve()
-				.onStatus(status -> status.value() == 404,
-						response -> Mono.error(
-								new ClienteNoEncontradoException("Cliente no encontrado con clienteId: " + clienteId)))
-				.onStatus(status -> status.is5xxServerError(),
-						response -> Mono.error(new RuntimeException("Error al consultar el servicio de clientes")))
-				.bodyToMono(new ParameterizedTypeReference<ApiResponse<ClienteResponse>>() {
-				});
+	public Optional<Cliente> obtenerClientePorClienteId(String clienteId) {
+		try {
+			ApiResponse<ClienteResponse> apiResponse = webClient.get().uri("/clientes/codigo/{clienteId}", clienteId).retrieve()
+					.bodyToMono(new ParameterizedTypeReference<ApiResponse<ClienteResponse>>() {
+					}).block(TIMEOUT);
 
-		ApiResponse<ClienteResponse> apiResponse = responseMono.block(TIMEOUT);
+			if (apiResponse == null || apiResponse.getData() == null) {
+				return Optional.empty();
+			}
 
-		if (apiResponse == null || apiResponse.getData() == null) {
-			throw new ClienteNoEncontradoException("Cliente no encontrado con clienteId: " + clienteId);
+			Cliente cliente = mapper.toDomain(apiResponse.getData());
+			return Optional.of(cliente);
+
+		} catch (ClienteNoEncontradoException e) {
+			// Si el endpoint devuelve 404
+			return Optional.empty();
+		} catch (Exception e) {
+			// Cualquier otro error
+			return Optional.empty();
 		}
-
-		ClienteResponse clienteResponse = apiResponse.getData();
-
-		return mapper.toDomain(clienteResponse);
 	}
 
 	@Override
-	public Cliente obtenerClientePorId(String id) {
-		Mono<ApiResponse<ClienteResponse>> responseMono = webClient.get().uri("/{id}", id).retrieve()
-				.onStatus(status -> status.value() == 404,
-						response -> Mono.error(new ClienteNoEncontradoException("Cliente no encontrado con id: " + id)))
-				.onStatus(status -> status.is5xxServerError(),
-						response -> Mono.error(new RuntimeException("Error al consultar el servicio de clientes")))
-				.bodyToMono(new ParameterizedTypeReference<ApiResponse<ClienteResponse>>() {
-				});
+	public Optional<Cliente> obtenerClientePorId(Long id) {
+		try {
+			ApiResponse<ClienteResponse> apiResponse = webClient.get().uri("/{id}", id).retrieve()
+					.bodyToMono(new ParameterizedTypeReference<ApiResponse<ClienteResponse>>() {
+					}).block(TIMEOUT);
 
-		ApiResponse<ClienteResponse> apiResponse = responseMono.block(TIMEOUT);
+			if (apiResponse == null || apiResponse.getData() == null) {
+				return Optional.empty();
+			}
 
-		if (apiResponse == null || apiResponse.getData() == null) {
-			throw new ClienteNoEncontradoException("Cliente no encontrado con id: " + id);
+			Cliente cliente = mapper.toDomain(apiResponse.getData());
+			return Optional.of(cliente);
+
+		} catch (ClienteNoEncontradoException e) {
+			return Optional.empty();
+		} catch (Exception e) {
+			return Optional.empty();
 		}
-
-		ClienteResponse clienteResponse = apiResponse.getData();
-
-		return mapper.toDomain(clienteResponse);
 	}
 }

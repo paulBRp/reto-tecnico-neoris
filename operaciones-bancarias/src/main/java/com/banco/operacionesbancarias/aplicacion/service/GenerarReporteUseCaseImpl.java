@@ -4,7 +4,6 @@ import com.banco.operacionesbancarias.aplicacion.ports.input.GenerarReporteUseCa
 import com.banco.operacionesbancarias.aplicacion.ports.output.ClienteServicePort;
 import com.banco.operacionesbancarias.aplicacion.ports.output.CuentaRepositoryPort;
 import com.banco.operacionesbancarias.aplicacion.ports.output.MovimientoRepositoryPort;
-import com.banco.operacionesbancarias.dominio.excepciones.ClienteNoEncontradoException;
 import com.banco.operacionesbancarias.dominio.excepciones.ReporteException;
 import com.banco.operacionesbancarias.dominio.modelo.Cliente;
 import com.banco.operacionesbancarias.dominio.modelo.Cuenta;
@@ -17,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -59,14 +59,20 @@ public class GenerarReporteUseCaseImpl implements GenerarReporteUseCase {
 
 	private void enriquecerConNombreCliente(Cuenta cuenta) {
 		try {
-			Cliente cliente = clienteService.obtenerClientePorClienteId(cuenta.getClienteId());
-			cuenta.setClienteNombre(cliente.getNombre());
+			Optional<Cliente> clienteOpt = clienteService.obtenerClientePorClienteId(cuenta.getClienteId());
 
-		} catch (ClienteNoEncontradoException e) {
-			cuenta.setClienteNombre("(Cliente no encontrado)");
-			log.warn("No se encontró cliente con ID {}: {}", cuenta.getClienteId(), e.getMessage());
+			if (clienteOpt.isPresent()) {
+				// Cliente encontrado
+				Cliente cliente = clienteOpt.get();
+				cuenta.setClienteNombre(cliente.getNombre());
+			} else {
+				// Cliente no encontrado
+				cuenta.setClienteNombre("(Cliente no encontrado)");
+				log.warn("No se encontró cliente con ID {}", cuenta.getClienteId());
+			}
 
 		} catch (Exception e) {
+			// Error inesperado (timeout, servidor caído, etc.)
 			cuenta.setClienteNombre("(Error al consultar cliente)");
 			log.error("Error obteniendo nombre para clienteId {}: {}", cuenta.getClienteId(), e.getMessage());
 		}

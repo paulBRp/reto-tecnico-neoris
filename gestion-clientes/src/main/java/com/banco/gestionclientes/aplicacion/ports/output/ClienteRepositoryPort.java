@@ -12,6 +12,8 @@ public interface ClienteRepositoryPort {
 
 	Optional<Cliente> findByClienteId(String clienteId);
 
+	Optional<Cliente> findByIdentificacion(String id);
+
 	List<Cliente> findAll();
 
 	void deleteById(Long id);

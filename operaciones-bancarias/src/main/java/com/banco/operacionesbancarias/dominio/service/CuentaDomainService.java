@@ -14,6 +14,9 @@ public class CuentaDomainService {
 
 	public void validarCamposInmutables(Cuenta actual, Cuenta cambios) {
 		if (!actual.getNumeroCuenta().equals(cambios.getNumeroCuenta())) {
+			log.atError().log("Cuenta actual: {} - Cuenta cambios: {}", actual.getNumeroCuenta(),
+					cambios.getNumeroCuenta());
+
 			throw new CampoInmutableException("número de cuenta");
 		}
 

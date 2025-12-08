@@ -45,4 +45,10 @@ public class ClienteRepositoryAdapter implements ClienteRepositoryPort {
 	public void deleteById(Long id) {
 		clienteRepositoryJpa.deleteById(id);
 	}
+
+	@Override
+	public Optional<Cliente> findByIdentificacion(String id) {
+		// TODO Auto-generated method stub
+		return clienteRepositoryJpa.findByIdentificacion(id).map(mapper::toDomain);
+	}
 }

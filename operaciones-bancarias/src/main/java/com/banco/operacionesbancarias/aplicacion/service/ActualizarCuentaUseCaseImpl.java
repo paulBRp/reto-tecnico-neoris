@@ -24,21 +24,18 @@ public class ActualizarCuentaUseCaseImpl implements ActualizarCuentaUseCase {
 		// 1. Buscar cuenta existente
 		Cuenta cuentaExistente = cuentaRepository.findById(id).orElseThrow(() -> new CuentaNoEncontradaException(id));
 
-		// 2. Validar campos inmutables
-		domainService.validarCamposInmutables(cuentaExistente, cambios);
-
-		// 3. Verificar si hay movimientos
+		// 2. Verificar si hay movimientos
 		boolean tieneMovimientos = movimientoRepository.existsByCuentaId(cuentaExistente.getId());
 
-		// 4. Validar modificación de saldo inicial
+		// 3. Validar modificación de saldo inicial
 		if (cambios.getSaldoInicial() != null) {
 			domainService.validarModificacionSaldoInicial(cuentaExistente, cambios.getSaldoInicial(), tieneMovimientos);
 		}
 
-		// 5. Aplicar cambios permitidos
+		// 4. Aplicar cambios permitidos
 		domainService.aplicarCambios(cuentaExistente, cambios, tieneMovimientos);
 
-		// 6. Guardar cambios
+		// 5. Guardar cambios
 		return cuentaRepository.save(cuentaExistente);
 	}
 }
