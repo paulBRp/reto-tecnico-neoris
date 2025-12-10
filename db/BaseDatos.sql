@@ -13,13 +13,7 @@ CREATE ROLE report_readonly LOGIN PASSWORD 'readonly_pwd';
 -- ==========================================================
 --CREACIÓN DE BASES DE DATOS
 -- ==========================================================
--- NOTA: 
--- Se utiliza el proveedor de locales 'ICU' con configuración 'es-ES'
--- (LOCALE_PROVIDER = 'icu', ICU_LOCALE = 'es-ES') para garantizar que las
--- operaciones de ordenamiento (ORDER BY) respeten el alfabeto español:
---   - La letra 'Ñ' se ordena correctamente entre 'N' y 'O'.
---   - Las vocales acentuadas ('Á', 'É', 'Í', 'Ó', 'Ú') mantienen su posición normal.
---
+
 CREATE DATABASE gestion_clientes_db
   WITH OWNER = ms_clientes
        ENCODING = 'UTF8'
